@@ -25,7 +25,7 @@ make start      # build image and start the container
 make attach     # open a shell inside the container
 
 # Inside the container:
-make mod        # download and vendor deps (first time, or after go.mod changes)
+make mod        # go mod tidy (after go.mod changes)
 make run-watch  # live reload via CompileDaemon + Delve debugger
 ```
 
@@ -70,9 +70,15 @@ After editing either file:
 
 ```bash
 cd ../gm-core && make gen-proto   # on the host — needs buf; this repo has no gen-proto target
-make mod                          # inside the container — re-tidy and re-vendor
 ```
 
-Generated code in `gm-core/application/` is gitignored, so commit only the `.proto` change, then update any
-affected handlers in `internal/api/`. `gm-core` is bind-mounted at `/gm-core` in the debug container so
-the `replace github.com/dangngochoainam/gm-core => ../gm-core` in `go.mod` resolves from `/app`.
+In a task worktree, `go.work` makes the new code visible here at once, on the host and in the debug
+container. Commit the generated code together with the `.proto` change in `gm-core`, then update any affected handlers in `internal/api/`.
+
+Once `gm-core` is merged and tagged, pin the new version before merging this repo:
+
+```bash
+go get github.com/dangngochoainam/gm-core@<tag>
+make mod
+make release-check                # builds against released versions only, ignoring go.work
+```
