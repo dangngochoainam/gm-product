@@ -2,13 +2,9 @@ module github.com/dangngochoainam/gm-product
 
 go 1.24.0
 
-replace github.com/dangngochoainam/gopkg => ../gopkg
-
-replace github.com/dangngochoainam/gm-core => ../gm-core
-
 require (
-	github.com/dangngochoainam/gm-core v0.0.0
-	github.com/dangngochoainam/gopkg v0.0.0
+	github.com/dangngochoainam/gm-core v0.1.0
+	github.com/dangngochoainam/gopkg v0.1.0
 	github.com/prometheus/client_golang v1.23.2
 	go.uber.org/dig v1.19.0
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260120221211-b8f7ae30c516

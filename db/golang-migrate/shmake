@@ -3,6 +3,8 @@
 source ./export-env.local.sh
 
 function build {
+  # The loader is its own module and is not in the workspace's go.work.
+  export GOWORK=off
   cd loader && go mod tidy && go build -buildvcs=false -o ../atlas-loader .
 }
 
