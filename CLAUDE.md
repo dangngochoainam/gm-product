@@ -163,6 +163,14 @@ map sang biến môi trường như sau:
 Config mặc định nhúng trong `configs/config.go` (dùng khi không có env nào ghi đè). Cố tình không có
 `allowed_origins`: CORS thuộc về gm-gateway, process duy nhất mà browser nói chuyện cùng.
 
+`main` gọi `configs.LoadConfig()` trước mọi thứ khác, rồi truyền vào `diregistry.BuildContainer(cfg)`.
+Thiếu hoặc sai config thì process thoát ngay và liệt kê mọi key lỗi theo tên biến môi trường, không in
+giá trị. Rule kiểm tra nằm ở tag `validate` trên struct. Default chỉ dành cho tham số tinh chỉnh.
+
+Bắt buộc, không có default: `DATABASE_POSTGRES__HOST`, `__PORT`, `__DATABASE`, `__USERNAME`, `__PASSWORD`.
+Secret luôn khai báo kiểu `confighelper.Secret`, chỉ gọi `.Reveal()` trong `internal/diregistry` khi giao
+giá trị cho thư viện.
+
 ## Docker
 
 - `docker-compose.debug.yaml` + `Dockerfile.debug` — môi trường phát triển với debugger Delve (port 2302) và hot reload CompileDaemon; publish port `50060:50050` (gRPC) và `2302:2302` (Delve); mount thư mục cha của repo vào `/work` để thấy `go.work` khi ở worktree của task, và giữ module cache trong volume `gomodcache`

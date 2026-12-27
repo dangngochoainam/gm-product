@@ -34,13 +34,16 @@ import (
 // docs/service-ports.md.
 func main() {
 
-	diregistry.BuildContainer()
+	config, err := configs.LoadConfig()
+	if err != nil {
+		log.Fatal(err)
+	}
 
-	config := diregistry.GetDependency[*configs.Config]()
+	diregistry.BuildContainer(config)
 
 	api := diregistry.GetDependency[productsvcv1.ProductServiceServer]()
 
-	err := loghelper.InitZapLogger(config.Env, "gm-product")
+	err = loghelper.InitZapLogger(config.LogLevel, "gm-product")
 	if err != nil {
 		log.Fatalf("failed to init logger: %v", err)
 	}
@@ -54,7 +57,7 @@ func main() {
 	shutdownCtx, stopListeningForSignals := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stopListeningForSignals()
 
-	lis, err := net.Listen("tcp", fmt.Sprintf(":%s", config.GrpcPort))
+	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", config.GrpcPort))
 	if err != nil {
 		log.Fatalf("failed to listen: %v", err)
 	}
@@ -92,7 +95,7 @@ func startAdminServer(config *configs.Config, registry prometheus.Gatherer, read
 	health.Register(mux, readiness)
 	mux.Handle("/metrics", promhttp.HandlerFor(registry, promhttp.HandlerOpts{}))
 
-	listener, err := net.Listen("tcp", fmt.Sprintf(":%s", config.AdminPort))
+	listener, err := net.Listen("tcp", fmt.Sprintf(":%d", config.AdminPort))
 	if err != nil {
 		log.Panic("Admin server: can not create listener - err: ", err)
 	}

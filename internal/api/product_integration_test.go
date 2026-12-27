@@ -39,7 +39,7 @@ var postgresEnv = []string{
 
 func TestMain(m *testing.M) {
 	// The server interceptors and the use case log through the package-level logger.
-	if err := loghelper.InitZapLogger("prod", "api-integration-test"); err != nil {
+	if err := loghelper.InitZapLogger("info", "api-integration-test"); err != nil {
 		panic(err)
 	}
 	os.Exit(m.Run())
@@ -65,7 +65,7 @@ func openDB(t *testing.T) *gorm.DB {
 		Database: pg.Database,
 		Schema:   pg.Schema,
 		Username: pg.Username,
-		Password: pg.Password,
+		Password: pg.Password.Reveal(),
 	})
 	if err != nil {
 		t.Fatalf("open database: %v", err)
