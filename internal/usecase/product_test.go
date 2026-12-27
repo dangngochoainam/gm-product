@@ -15,7 +15,7 @@ import (
 
 func TestMain(m *testing.M) {
 	// The use case logs repository failures through the package-level logger.
-	if err := loghelper.InitZapLogger("prod", "usecase-test"); err != nil {
+	if err := loghelper.InitZapLogger("info", "usecase-test"); err != nil {
 		panic(err)
 	}
 	os.Exit(m.Run())

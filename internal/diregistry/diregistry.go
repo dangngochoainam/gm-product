@@ -21,7 +21,7 @@ var (
 	container *dig.Container
 )
 
-func BuildContainer() {
+func BuildContainer(cfg *configs.Config) {
 	ctn := dig.New()
 	provide := func(constructor any) {
 		if err := ctn.Provide(constructor); err != nil {
@@ -30,7 +30,7 @@ func BuildContainer() {
 	}
 
 	// CONFIG
-	provide(configs.LoadConfig)
+	provide(func() *configs.Config { return cfg })
 
 	// HELPER
 	provide(copyhelper.NewModelConverter)
@@ -58,7 +58,7 @@ func BuildContainer() {
 				Database: pg.Database,
 				Schema:   pg.Schema,
 				Username: pg.Username,
-				Password: pg.Password,
+				Password: pg.Password.Reveal(),
 			},
 			opts...,
 		)
